@@ -59,10 +59,14 @@ public class Venta {
     public void setEstado(String estado) { this.estado = estado; }
 
     public Double getTotal() {
+        if (detalles == null || detalles.isEmpty()) {
+            total = 0.0;
+            return total;
+        }
         total = detalles.stream()
+                .filter(d -> d != null)
                 .mapToDouble(DetalleVenta::getSubtotal)
                 .sum();
-
         return total;
     }
 }

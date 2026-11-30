@@ -22,11 +22,15 @@ public class VentaService {
     private final VentaRepository ventaRepository;
     private final VentaAdapter ventaAdapter;
     private final ProductoRepository productoRepository;
+    private final DeliveryService deliveryService;
+    private final MembresiaVipService membresiaVipService;
 
-    public VentaService(VentaRepository ventaRepository, VentaAdapter ventaAdapter, ProductoRepository productoRepository) {
+    public VentaService(VentaRepository ventaRepository, VentaAdapter ventaAdapter, ProductoRepository productoRepository, DeliveryService deliveryService, MembresiaVipService membresiaVipService) {
         this.ventaRepository = ventaRepository;
         this.ventaAdapter = ventaAdapter;
         this.productoRepository = productoRepository;
+        this.deliveryService = deliveryService;
+        this.membresiaVipService = membresiaVipService;
     }
 
     @Transactional(readOnly = true)
@@ -76,8 +80,13 @@ public class VentaService {
         venta.setEnvio(envio);
 
         VentaEntity saved = ventaRepository.save(ventaAdapter.toEntity(venta));
+
+        deliveryService.generarPendiente(saved);
+        membresiaVipService.evaluarYActualizarNivel(usuario.getId());
+
         venta.setId(saved.getId());
         return venta;
+
     }
 
     @Transactional(readOnly = true)
