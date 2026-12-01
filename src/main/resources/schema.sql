@@ -1,3 +1,4 @@
+DROP TABLE IF EXISTS resena;
 DROP TABLE IF EXISTS reclamo;
 DROP TABLE IF EXISTS membresia_vip;
 DROP TABLE IF EXISTS delivery;
@@ -117,4 +118,20 @@ CREATE TABLE reclamo (
     fecha_cierre TIMESTAMP,
     CONSTRAINT fk_reclamo_usuario FOREIGN KEY (id_usuario) REFERENCES usuario(id),
     CONSTRAINT fk_reclamo_venta FOREIGN KEY (id_venta) REFERENCES venta(id)
+);
+
+-- 9. Tabla Reseña (calificación 1-5 por producto; una por usuario y producto)
+CREATE TABLE resena (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    id_producto BIGINT NOT NULL,
+    id_usuario BIGINT NOT NULL,
+    calificacion INT NOT NULL,
+    comentario VARCHAR(1000),
+    fecha_creacion TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    fecha_edicion TIMESTAMP,
+    oculta BOOLEAN DEFAULT FALSE NOT NULL,
+    CONSTRAINT chk_resena_calificacion CHECK (calificacion BETWEEN 1 AND 5),
+    CONSTRAINT uq_resena_usuario_producto UNIQUE (id_producto, id_usuario),
+    CONSTRAINT fk_resena_producto FOREIGN KEY (id_producto) REFERENCES producto(id),
+    CONSTRAINT fk_resena_usuario FOREIGN KEY (id_usuario) REFERENCES usuario(id)
 );
