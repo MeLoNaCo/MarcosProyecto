@@ -12,6 +12,7 @@ INSERT INTO categoria (nombre, activo) VALUES
     ('Periféricos', TRUE),          -- 4
     ('Tarjetas de regalo', TRUE),   -- 5
     ('Coleccionables', TRUE);       -- 6
+    
 
 -- PRODUCTOS (19 en total)
 INSERT INTO producto (nombre, descripcion, precio, stock, imagen_url, oferta, activo, id_categoria) VALUES
@@ -70,3 +71,6 @@ INSERT INTO detalle_venta (id_producto, cantidad, precio_unitario, id_venta) VAL
     -- Venta 7: 1020 + 2x150 = 1320
     (15, 1, 1020.00, 7),
     (14, 2, 150.00, 7);                      -- 7
+
+    
+UPDATE venta SET igv = ROUND(total * 0.18, 2), total_pagar = ROUND(total * 1.18 + envio, 2);

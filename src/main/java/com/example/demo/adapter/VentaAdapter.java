@@ -31,6 +31,10 @@ public class VentaAdapter {
         venta.setDireccion(entity.getDireccion());
         venta.setEnvio(entity.getEnvio());
         venta.setEstado(entity.getEstado());
+        venta.setDescuento(entity.getDescuento());
+        venta.setIgv(entity.getIgv());
+        venta.setTotalPagar(entity.getTotalPagar());
+
         venta.setDetalles(
                 entity.getDetalles() != null
                         ? entity.getDetalles().stream()
@@ -38,6 +42,7 @@ public class VentaAdapter {
                         .collect(Collectors.toList())
                         : List.of()
         );
+
         return venta;
     }
 
@@ -57,13 +62,18 @@ public class VentaAdapter {
                 ? model.getEstado()
                 : "PAGADO";
         entity.setEstado(estadoFinal);
+
         entity.setTotal(model.getTotal());
+        entity.setDescuento(model.getDescuento());
+        entity.setIgv(model.getIgv());
+        entity.setTotalPagar(model.getTotalPagar());
 
         List<DetalleVentaEntity> detalles = model.getDetalles() != null
                 ? model.getDetalles().stream()
                 .map(detalleAdapter::toEntity)
                 .collect(Collectors.toList())
                 : List.of();
+
         detalles.forEach(d -> d.setVenta(entity));
         entity.setDetalles(detalles);
 

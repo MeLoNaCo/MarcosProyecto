@@ -77,15 +77,24 @@ public class VentaService {
         venta.setIdUsuario(usuario.getId());
         venta.setNombreComprador(nombre != null && !nombre.isBlank() ? nombre : usuario.getNombre());
         venta.setDireccion(direccion);
-        
+
+        // Copiamos cada linea con el precio ya rebajado por el descuento VIP
         List<DetalleVenta> detallesConDescuento = new ArrayList<>();
-          for (DetalleVenta d : items) {
-        DetalleVenta copia = new DetalleVenta(d.getProducto(), d.getCantidad());
-          copia.setPrecioUnitario(d.getPrecioUnitario() * (100 - descuentoPct) / 100.0);
-          detallesConDescuento.add(copia);
+        for (DetalleVenta d : items) {
+            DetalleVenta copia = new DetalleVenta(d.getProducto(), d.getCantidad());
+            copia.setPrecioUnitario(d.getPrecioUnitario() * (100 - descuentoPct) / 100.0);
+            detallesConDescuento.add(copia);
         }
         venta.setDetalles(detallesConDescuento);
         venta.setEnvio(envio);
+
+        // Montos que se guardan en la base de datos (iguales a los de la boleta)
+        double subtotalSinDescuento = items.stream().mapToDouble(DetalleVenta::getSubtotal).sum();
+        double subtotalFinal = venta.getTotal();   // productos ya con descuento VIP
+        double igv = Math.round(subtotalFinal * 18) / 100.0;
+        venta.setDescuento(Math.round((subtotalSinDescuento - subtotalFinal) * 100) / 100.0);
+        venta.setIgv(igv);
+        venta.setTotalPagar(Math.round((subtotalFinal + igv + envio) * 100) / 100.0);
 
         VentaEntity saved = ventaRepository.save(ventaAdapter.toEntity(venta));
 
