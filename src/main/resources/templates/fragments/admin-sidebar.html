@@ -73,6 +73,10 @@
                         <a class="nav-link" th:classappend="${activa == 'reclamos'} ? 'active'"
                            th:href="@{/admin/reclamos}"><i class="bi bi-exclamation-circle me-2"></i>Reclamos</a>
                     </li>
+                    <li class="nav-item">
+                        <a class="nav-link" th:classappend="${activa == 'resenas'} ? 'active'"
+                           th:href="@{/admin/resenas}"><i class="bi bi-chat-square-text me-2"></i>Reseñas</a>
+                    </li>
                 </ul>
                 <div class="pt-4"></div>
                 <form th:action="@{/logout}" method="post" class="mt-auto">

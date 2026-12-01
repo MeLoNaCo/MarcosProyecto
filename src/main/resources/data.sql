@@ -74,3 +74,13 @@ INSERT INTO detalle_venta (id_producto, cantidad, precio_unitario, id_venta) VAL
 
     
 UPDATE venta SET igv = ROUND(total * 0.18, 2), total_pagar = ROUND(total * 1.18 + envio, 2);
+
+-- RESEÑAS (solo de productos realmente comprados: usuario 2 = Juan, usuario 3 = Jose)
+INSERT INTO resena (id_producto, id_usuario, calificacion, comentario, fecha_creacion, oculta) VALUES
+    (2, 2, 5, 'La PS5 funciona de maravilla, llegó bien embalada.', DATEADD('DAY', -20, CURRENT_TIMESTAMP()), FALSE),
+    (3, 2, 4, 'Muy buen mando, la batería podría durar más.', DATEADD('DAY', -15, CURRENT_TIMESTAMP()), FALSE),
+    (3, 3, 5, 'El háptico se siente increíble.', DATEADD('DAY', -3, CURRENT_TIMESTAMP()), FALSE),
+    (1, 2, 3, 'Buen juego pero con bugs al inicio.', DATEADD('DAY', -30, CURRENT_TIMESTAMP()), FALSE),
+    (14, 3, 5, 'Excelente por el precio.', DATEADD('DAY', -10, CURRENT_TIMESTAMP()), FALSE),
+    (8, 3, 1, 'COMPREN EN OTRA TIENDA ESTAFA JAJAJA XD', DATEADD('DAY', -2, CURRENT_TIMESTAMP()), TRUE);
+
