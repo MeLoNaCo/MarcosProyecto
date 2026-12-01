@@ -1,19 +1,19 @@
 <!DOCTYPE html>
-<html lang="es" xmlns:th="https://www.thymeleaf.org">
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
     <title>Title</title>
 </head>
 <body>
 
-    <footer th:fragment="footer" class="bg-body-tertiary text-secondary py-4 mt-auto border-top border-secondary-subtle">
+<footer th:fragment="footer" class="bg-body-tertiary text-secondary py-4 mt-auto border-top border-secondary-subtle">
     <div class="container">
         <div class="row gy-3 align-items-center">
 
             <div class="col-md-4 text-center text-md-start">
                 <a th:href="@{/}"
                    class="text-dark text-decoration-none fw-bold d-inline-flex align-items-center gap-2 mb-1">
-                    <img src="img/Herogameslogo.png" alt="Logo" width="48" height="40">
+                    <img th:src="@{/img/Herogameslogo.png}" alt="Logo Hero Games" width="48" height="40">
                     Hero Games
                 </a>
                 <p class="small mb-0 text-secondary">&copy; 2026 Hero Games. Todos los derechos reservados.</p>

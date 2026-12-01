@@ -1,6 +1,5 @@
 package com.example.demo.adapter;
 
-
 import com.example.demo.entity.DetalleVentaEntity;
 import com.example.demo.entity.UsuarioEntity;
 import com.example.demo.entity.VentaEntity;
@@ -27,18 +26,23 @@ public class VentaAdapter {
         Venta venta = new Venta();
         venta.setId(entity.getId());
         venta.setFecha(entity.getFecha());
-        venta.setIdUsuario(entity.getUsuario().getId());
+        venta.setIdUsuario(entity.getUsuario() != null ? entity.getUsuario().getId() : null);
         venta.setNombreComprador(entity.getNombreComprador());
         venta.setDireccion(entity.getDireccion());
         venta.setEnvio(entity.getEnvio());
         venta.setEstado(entity.getEstado());
+        venta.setDescuento(entity.getDescuento());
+        venta.setIgv(entity.getIgv());
+        venta.setTotalPagar(entity.getTotalPagar());
+
         venta.setDetalles(
-                entity.getDetalles().stream()
+                entity.getDetalles() != null
+                        ? entity.getDetalles().stream()
                         .map(detalleAdapter::toModel)
                         .collect(Collectors.toList())
+                        : List.of()
         );
-        venta.setIdUsuario(entity.getUsuario() != null ? entity.getUsuario().getId() : null);
-        // El total no se setea: Venta lo calcula desde sus detalles
+
         return venta;
     }
 
@@ -53,20 +57,32 @@ public class VentaAdapter {
         entity.setNombreComprador(model.getNombreComprador());
         entity.setDireccion(model.getDireccion());
         entity.setEnvio(model.getEnvio());
-        entity.setEstado(model.getEstado());
-        entity.setTotal(model.getTotal());
 
-        List<DetalleVentaEntity> detalles = model.getDetalles().stream()
+        String estadoFinal = (model.getEstado() != null && !model.getEstado().isBlank())
+                ? model.getEstado()
+                : "PAGADO";
+        entity.setEstado(estadoFinal);
+
+        entity.setTotal(model.getTotal());
+        entity.setDescuento(model.getDescuento());
+        entity.setIgv(model.getIgv());
+        entity.setTotalPagar(model.getTotalPagar());
+
+        List<DetalleVentaEntity> detalles = model.getDetalles() != null
+                ? model.getDetalles().stream()
                 .map(detalleAdapter::toEntity)
-                .collect(Collectors.toList());
+                .collect(Collectors.toList())
+                : List.of();
+
         detalles.forEach(d -> d.setVenta(entity));
         entity.setDetalles(detalles);
 
-        UsuarioEntity usuario = new UsuarioEntity();
-        usuario.setId(model.getIdUsuario());
-        entity.setUsuario(usuario);
+        if (model.getIdUsuario() != null) {
+            UsuarioEntity usuario = new UsuarioEntity();
+            usuario.setId(model.getIdUsuario());
+            entity.setUsuario(usuario);
+        }
 
-        // El usuario (UsuarioEntity) lo asigna el service con el repository
         return entity;
     }
 }

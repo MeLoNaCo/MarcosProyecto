@@ -1,3 +1,6 @@
+DROP TABLE IF EXISTS reclamo;
+DROP TABLE IF EXISTS membresia_vip;
+DROP TABLE IF EXISTS delivery;
 DROP TABLE IF EXISTS detalle_venta;
 DROP TABLE IF EXISTS venta;
 DROP TABLE IF EXISTS task;
@@ -7,16 +10,16 @@ DROP TABLE IF EXISTS usuario;
 
 -- 1. Tabla Usuario
 CREATE TABLE usuario (
-    id BIGINT AUTO_INCREMENT PRIMARY KEY,
-    nombre VARCHAR(255) NOT NULL,
-    email VARCHAR(255) NOT NULL UNIQUE,
-    password VARCHAR(255) NOT NULL,
-    telefono VARCHAR(50),
-    rol VARCHAR(50) DEFAULT 'CLIENTE',
-    activo BOOLEAN DEFAULT TRUE
+   id BIGINT AUTO_INCREMENT PRIMARY KEY,
+   nombre VARCHAR(255) NOT NULL,
+   email VARCHAR(255) NOT NULL UNIQUE,
+   password VARCHAR(255) NOT NULL,
+   telefono VARCHAR(50),
+   rol VARCHAR(50) DEFAULT 'CLIENTE',
+   activo BOOLEAN DEFAULT TRUE
 );
 
--- 2. Tabla Categoria (antes de producto y task por las claves foráneas)
+-- 2. Tabla Categoria
 CREATE TABLE categoria (
     id BIGINT AUTO_INCREMENT PRIMARY KEY,
     nombre VARCHAR(255) NOT NULL,
@@ -38,15 +41,7 @@ CREATE TABLE producto (
     CONSTRAINT fk_producto_categoria FOREIGN KEY (id_categoria) REFERENCES categoria(id)
 );
 
--- 4. Tabla Task
-CREATE TABLE task (
-    id BIGINT AUTO_INCREMENT PRIMARY KEY,
-    titulo VARCHAR(255) NOT NULL,
-    fecha_creacion DATE,
-    id_categoria BIGINT,
-    CONSTRAINT fk_task_categoria FOREIGN KEY (id_categoria) REFERENCES categoria(id)
-);
-
+-- 4. Tabla Venta
 CREATE TABLE venta (
     id BIGINT AUTO_INCREMENT PRIMARY KEY,
     fecha TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
@@ -55,16 +50,71 @@ CREATE TABLE venta (
     direccion VARCHAR(255),
     total DOUBLE NOT NULL,
     envio DOUBLE DEFAULT 0 NOT NULL,
+    descuento DOUBLE DEFAULT 0 NOT NULL,
+    igv DOUBLE DEFAULT 0 NOT NULL,
+    total_pagar DOUBLE DEFAULT 0 NOT NULL,
     estado VARCHAR(50) DEFAULT 'PAGADO',
     CONSTRAINT fk_venta_usuario FOREIGN KEY (usuario) REFERENCES usuario(id)
 );
--- 6. Tabla Detalle Venta
+
+-- 5. Tabla Detalle Venta
 CREATE TABLE detalle_venta (
+   id BIGINT AUTO_INCREMENT PRIMARY KEY,
+   id_producto BIGINT NOT NULL,
+   cantidad INT NOT NULL,
+   precio_unitario DOUBLE NOT NULL,
+   id_venta BIGINT NOT NULL,
+   CONSTRAINT fk_detalle_producto FOREIGN KEY (id_producto) REFERENCES producto(id),
+   CONSTRAINT fk_detalle_venta FOREIGN KEY (id_venta) REFERENCES venta(id)
+);
+
+-- 5.5 Tabla Vehiculo
+CREATE TABLE vehiculo (
     id BIGINT AUTO_INCREMENT PRIMARY KEY,
-    id_producto BIGINT NOT NULL,
-    cantidad INT NOT NULL,
-    precio_unitario DOUBLE NOT NULL,
-    id_venta BIGINT NOT NULL,
-    CONSTRAINT fk_detalle_producto FOREIGN KEY (id_producto) REFERENCES producto(id),
-    CONSTRAINT fk_detalle_venta FOREIGN KEY (id_venta) REFERENCES venta(id)
+    nombre VARCHAR(255) NOT NULL,
+    placa VARCHAR(50) NOT NULL UNIQUE,
+    tipo_vehiculo VARCHAR(50) NOT NULL,
+    tamano VARCHAR(100) NOT NULL,
+    clasificacion VARCHAR(100) NOT NULL,
+    encargado VARCHAR(255) NOT NULL,
+    activo BOOLEAN DEFAULT TRUE
+);
+
+-- 6. Tabla Delivery
+CREATE TABLE delivery (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    id_venta BIGINT NOT NULL UNIQUE,
+    id_vehiculo BIGINT,
+    estado VARCHAR(50) DEFAULT 'PENDIENTE',
+    responsable VARCHAR(255),
+    fecha_creacion TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    fecha_entrega TIMESTAMP,
+    CONSTRAINT fk_delivery_venta FOREIGN KEY (id_venta) REFERENCES venta(id),
+    CONSTRAINT fk_delivery_vehiculo FOREIGN KEY (id_vehiculo) REFERENCES vehiculo(id)
+);
+
+-- 7. Tabla Membresia VIP
+CREATE TABLE membresia_vip (
+   id BIGINT AUTO_INCREMENT PRIMARY KEY,
+   id_usuario BIGINT NOT NULL UNIQUE,
+   nivel VARCHAR(20) NOT NULL,
+   fecha_alta TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+   fecha_actualizacion TIMESTAMP,
+   monto_acumulado DOUBLE NOT NULL,
+   CONSTRAINT fk_membresia_usuario FOREIGN KEY (id_usuario) REFERENCES usuario(id)
+);
+
+-- 8. Tabla Reclamo
+CREATE TABLE reclamo (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    id_usuario BIGINT NOT NULL,
+    id_venta BIGINT,
+    motivo VARCHAR(500) NOT NULL,
+    estado VARCHAR(50) DEFAULT 'REGISTRADO',
+    responsable VARCHAR(255),
+    respuesta VARCHAR(500),
+    fecha_creacion TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    fecha_cierre TIMESTAMP,
+    CONSTRAINT fk_reclamo_usuario FOREIGN KEY (id_usuario) REFERENCES usuario(id),
+    CONSTRAINT fk_reclamo_venta FOREIGN KEY (id_venta) REFERENCES venta(id)
 );

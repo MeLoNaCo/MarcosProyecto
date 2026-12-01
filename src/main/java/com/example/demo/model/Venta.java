@@ -15,6 +15,9 @@ public class Venta {
     private double envio;
     private List<DetalleVenta> detalles = new ArrayList<>();
     private double total;
+    private double descuento;
+    private double igv;
+    private double totalPagar;
     private String estado = "PAGADO";
 
     public Venta() {
@@ -37,6 +40,7 @@ public class Venta {
     public String getNombreComprador() {
         return nombreComprador;
     }
+
     public void setNombreComprador(String nombreComprador) { this.nombreComprador = nombreComprador; }
 
     public String getDireccion() { return direccion; }
@@ -55,14 +59,27 @@ public class Venta {
 
     public void setTotal(double total) { this.total = total; }
 
+    public double getDescuento() { return descuento; }
+    public void setDescuento(double descuento) { this.descuento = descuento; }
+
+    public double getIgv() { return igv; }
+    public void setIgv(double igv) { this.igv = igv; }
+
+    public double getTotalPagar() { return totalPagar; }
+    public void setTotalPagar(double totalPagar) { this.totalPagar = totalPagar; }
+
     public String getEstado() { return estado; }
     public void setEstado(String estado) { this.estado = estado; }
 
     public Double getTotal() {
+        if (detalles == null || detalles.isEmpty()) {
+            total = 0.0;
+            return total;
+        }
         total = detalles.stream()
+                .filter(d -> d != null)
                 .mapToDouble(DetalleVenta::getSubtotal)
                 .sum();
-
         return total;
     }
 }

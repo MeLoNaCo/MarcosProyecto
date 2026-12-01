@@ -31,6 +31,9 @@ public class VentaEntity {
     private List<DetalleVentaEntity> detalles = new ArrayList<>();
 
     private double total;
+    private double descuento;
+    private double igv;
+    private double totalPagar;
     private String estado = "PAGADO";
 
     public VentaEntity() {
@@ -109,6 +112,30 @@ public class VentaEntity {
 
     public void setTotal(double total) {
         this.total = total;
+    }
+
+    public double getDescuento() {
+        return descuento;
+    }
+
+    public void setDescuento(double descuento) {
+        this.descuento = descuento;
+    }
+
+    public double getIgv() {
+        return igv;
+    }
+
+    public void setIgv(double igv) {
+        this.igv = igv;
+    }
+
+    public double getTotalPagar() {
+        return totalPagar;
+    }
+
+    public void setTotalPagar(double totalPagar) {
+        this.totalPagar = totalPagar;
     }
 
     public String getEstado() {

@@ -3,6 +3,7 @@ package com.example.demo.controller;
 import com.example.demo.model.Usuario;
 import com.example.demo.model.Venta;
 import com.example.demo.service.CarritoService;
+import com.example.demo.service.MembresiaVipService;
 import com.example.demo.service.ProductoService;
 import com.example.demo.service.UsuarioService;
 import com.example.demo.service.VentaService;
@@ -21,15 +22,18 @@ public class CarritoController {
     private final ProductoService productoService;
     private final VentaService ventaService;
     private final UsuarioService usuarioService;
+    private final MembresiaVipService membresiaVipService;
 
     public CarritoController(CarritoService carritoService,
                              ProductoService productoService,
                              VentaService ventaService,
-                             UsuarioService usuarioService) {
+                             UsuarioService usuarioService,
+                             MembresiaVipService membresiaVipService) {
         this.carritoService = carritoService;
         this.productoService = productoService;
         this.ventaService = ventaService;
         this.usuarioService = usuarioService;
+        this.membresiaVipService = membresiaVipService;
     }
 
     @GetMapping("carrito")
@@ -71,13 +75,26 @@ public class CarritoController {
         if (carritoService.listar().isEmpty()) {
             return "redirect:/carrito";
         }
-        double subtotal = carritoService.total();
-        double envio = carritoService.calcularEnvio(subtotal);
-        double totalPagar = subtotal + envio;
+        Usuario usuario = usuarioService.buscarPorEmail(auth.getName());
+        String nivel = membresiaVipService.nivelDeUsuario(usuario.getId());
+        int descuentoPct = membresiaVipService.descuentoPorNivel(nivel);
 
-        model.addAttribute("usuario", usuarioService.buscarPorEmail(auth.getName()));
+        double subtotal = carritoService.total();
+        double descuento = subtotal * descuentoPct / 100.0;
+        double subtotalFinal = subtotal - descuento;
+        double igv = subtotalFinal * 0.18;
+        double envio = membresiaVipService.envioGratis(nivel)
+                ? 0.0
+                : carritoService.calcularEnvio(subtotalFinal);
+        double totalPagar = subtotalFinal + igv + envio;
+
+        model.addAttribute("usuario", usuario);
         model.addAttribute("items", carritoService.listar());
         model.addAttribute("subtotal", subtotal);
+        model.addAttribute("nivelVip", nivel);
+        model.addAttribute("descuentoPct", descuentoPct);
+        model.addAttribute("descuento", descuento);
+        model.addAttribute("igv", igv);
         model.addAttribute("envio", envio);
         model.addAttribute("totalPagar", totalPagar);
 
@@ -102,8 +119,16 @@ public class CarritoController {
             return "redirect:/carrito";
         }
         Usuario usuario = usuarioService.buscarPorEmail(auth.getName());
-        double envio = carritoService.calcularEnvio(carritoService.total());
-        Venta venta = ventaService.crearVenta(usuario, carritoService.listar(), nombre, direccion, envio);
+        String nivel = membresiaVipService.nivelDeUsuario(usuario.getId());
+        int descuentoPct = membresiaVipService.descuentoPorNivel(nivel);
+
+        double subtotalFinal = carritoService.total() * (100 - descuentoPct) / 100.0;
+        double envio = membresiaVipService.envioGratis(nivel)
+                ? 0.0
+                : carritoService.calcularEnvio(subtotalFinal);
+
+        Venta venta = ventaService.crearVenta(usuario, carritoService.listar(),
+                nombre, direccion, envio, descuentoPct);
         carritoService.vaciar();
         return "redirect:/pago-resultado?id=" + venta.getId();
     }
