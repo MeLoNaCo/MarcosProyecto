@@ -143,6 +143,32 @@ public class MembresiaVipService {
                 .orElse("Usuario " + idUsuario);
     }
 
+    
+    public int descuentoPorNivel(String nivel) {
+    if (nivel == null) {
+        return 0;
+    }
+    return switch (nivel) {
+        case "vip1" -> 5;
+        case "vip2" -> 10;
+        case "vip3" -> 15;
+        default -> 0;
+    };
+    }
+
+// Todos los VIP (vip1, vip2 y vip3) tienen envio gratis
+    public boolean envioGratis(String nivel) {
+    return nivel != null;
+    }
+
+// Devuelve "vip1", "vip2", "vip3", o null si es cliente regular
+    @Transactional
+    public String nivelDeUsuario(Long idUsuario) {
+    evaluarYActualizarNivel(idUsuario);
+    MembresiaVipEntity m = membresiaVipRepository.findByIdUsuario(idUsuario).orElse(null);
+    return m == null ? null : m.getNivel();
+    }
+
     public double getNivel1() { return nivel1; }
     public double getNivel2() { return nivel2; }
     public double getNivel3() { return nivel3; }

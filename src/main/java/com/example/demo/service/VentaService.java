@@ -12,6 +12,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -53,7 +54,7 @@ public class VentaService {
     }
 
     @Transactional
-    public Venta crearVenta(Usuario usuario, List<DetalleVenta> items, String nombre, String direccion, double envio) {
+    public Venta crearVenta(Usuario usuario, List<DetalleVenta> items, String nombre, String direccion, double envio, int descuentoPct) {
         if (usuario == null || usuario.getId() == null) {
             throw new IllegalArgumentException("La venta requiere un usuario");
         }
@@ -76,7 +77,14 @@ public class VentaService {
         venta.setIdUsuario(usuario.getId());
         venta.setNombreComprador(nombre != null && !nombre.isBlank() ? nombre : usuario.getNombre());
         venta.setDireccion(direccion);
-        venta.setDetalles(items);
+        
+        List<DetalleVenta> detallesConDescuento = new ArrayList<>();
+          for (DetalleVenta d : items) {
+        DetalleVenta copia = new DetalleVenta(d.getProducto(), d.getCantidad());
+          copia.setPrecioUnitario(d.getPrecioUnitario() * (100 - descuentoPct) / 100.0);
+          detallesConDescuento.add(copia);
+        }
+        venta.setDetalles(detallesConDescuento);
         venta.setEnvio(envio);
 
         VentaEntity saved = ventaRepository.save(ventaAdapter.toEntity(venta));
